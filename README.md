@@ -1,75 +1,80 @@
 # TiendaApp
 
-Sistema de gestión de ventas e inventario en un solo proyecto Laravel, en un solo puerto. Las pantallas son Blade. Los datos llegan por la API local (`/api`) del mismo servidor: no es una página monolítica que reciba el catálogo ya armado desde el controlador de la vista.
+## Examen
 
-Al abrir la raíz verás el landing de TiendaApp. Después del login está el tablero, el catálogo y las ventas. En **Contáctenos** el visitante deja su correo, un motivo y un comentario; el mensaje sale por correo.
+**Lenguaje de Programación I · Semestre 2026-II**
 
-## Correo
+TiendaApp te contrata como desarrollador. La empresa atiende un local de abarrotes, bebidas y limpieza, y ya opera con una primera versión de su sistema de ventas e inventario. Tu trabajo es llevar esa aplicación a la fase 2.
 
-Contáctenos envía al sandbox de Mailtrap (`sandbox.smtp.mailtrap.io`, puerto 2525). Usuario y contraseña salen de la pestaña SMTP de ese sandbox. El mensaje no llega a un buzón real: aparece en la bandeja de Mailtrap. El formulario sigue usando Cloudflare Turnstile (la casilla de «no soy un robot») con claves de prueba.
+El código de la primera versión está en https://github.com/saemhco/lp-ventas. No subas el archivo `.env`. La base de datos la eliges tú.
 
-```env
-MAIL_MAILER=smtp
-MAIL_HOST=sandbox.smtp.mailtrap.io
-MAIL_PORT=2525
-MAIL_USERNAME=
-MAIL_PASSWORD=
-MAIL_FROM_ADDRESS="hola@tiendaapp.test"
-MAIL_FROM_NAME="TiendaApp"
-CONTACT_INBOX="tienda@tiendaapp.test"
-```
+### Primera versión
 
-`CONTACT_INBOX` es quien figura como destinatario. `Reply-To` queda en el correo de quien escribió.
+Quien trabaja inicia sesión y, según su puesto, entra al tablero, al catálogo o a las ventas.
 
-## Requisitos
-
-- PHP 8.2 o superior, con las extensiones `pdo_sqlite`, `mbstring`, `tokenizer`, `xml`, `curl` y `fileinfo`
-- Composer 2
-
-La base de desarrollo es **SQLite** (un archivo, sin instalar un servidor de base de datos). Más abajo está cómo pasar a MySQL si lo necesitas.
-
-## Instalación
-
-Desde la raíz del proyecto:
-
-```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-touch database/database.sqlite
-php artisan migrate --seed
-php artisan serve
-```
-
-Abre `http://127.0.0.1:8000`. La interfaz y la API salen de esa misma dirección.
-
-## Usuarios de prueba
-
-La contraseña de los tres es `password`.
-
-| Rol | Correo | Qué ve en el menú |
+| Puesto | Correo | Qué puede hacer hoy |
 |---|---|---|
-| Admin | `admin@tiendaapp.test` | Resumen, productos, categorías y todas las ventas |
-| Vendedor | `vendedor@tiendaapp.test` | Resumen y solo sus ventas |
-| Almacenista | `almacenista@tiendaapp.test` | Resumen, productos y categorías. No entra a ventas |
+| Administración | `admin@tiendaapp.test` | Ver el resumen, mantener productos y categorías, y consultar todas las ventas |
+| Ventas | `vendedor@tiendaapp.test` | Ver el resumen y registrar y consultar solo sus ventas |
+| Almacén | `almacenista@tiendaapp.test` | Ver el resumen y mantener productos y categorías |
 
-## Datos de partida
+La contraseña de las tres cuentas es `password`.
 
-Los datos están poblados mínimamente a propósito — es el punto de partida del curso.
+El catálogo de partida trae 3 categorías y 10 productos. Hay 5 clientes y 8 ventas, todas del mes en curso. Registrar una venta descuenta el stock y deja el movimiento de salida. El formulario **Contáctenos** ya está publicado: el visitante deja su correo, elige un motivo y escribe el mensaje, y la página comprueba que no sea un robot. Ese mensaje todavía no llega al correo de la empresa.
 
-Después de `migrate --seed` hay 3 categorías, 10 productos, 5 clientes y 8 ventas, todas del mes en curso. No hay proveedores ni movimientos de stock sembrados: el stock del catálogo es el saldo actual. Al registrar una venta desde la aplicación, esa venta sí descuenta stock y deja un movimiento de salida.
+La ficha de proveedor ya existe y guarda nombre y contacto. El directorio llega vacío. Todavía no se puede dar de alta, corregir ni dar de baja a un proveedor, y nadie avisa cuando entra uno nuevo. Toda cuenta de partida puede iniciar sesión.
 
-## MySQL (opcional)
+### Fase 2
 
-Crea una base vacía y, en `.env`, reemplaza el bloque de SQLite por:
+En la fase 2 el directorio de proveedores queda usable, almacén puede consultar las ventas sin registrarlas, una cuenta dada de baja deja de entrar, y el correo de la empresa queda en marcha. Las pantallas se quedan como están: esta fase se resuelve en el servicio que hay detrás.
 
-```env
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=tiendaapp
-DB_USERNAME=root
-DB_PASSWORD=
-```
+### 1. Deja el local funcionando en tu máquina
 
-Luego corre de nuevo `php artisan migrate --seed`.
+Antes de tocar nada, la primera versión tiene que estar operando en tu máquina, con los datos de partida. Entra con las tres cuentas y comprueba que cada puesto encuentra lo suyo: administración ve el resumen, el catálogo y todas las ventas; ventas ve el resumen y solo sus ventas; almacén ve el resumen y el catálogo.
+
+### 2. Habilita Contáctenos
+
+El formulario está en `/contacto`. Un vecino puede escribir para preguntar por un producto, por un pedido, por el stock, por un proveedor o por otro motivo. Hoy ese mensaje se queda en la página y no sale.
+
+La empresa te pasó el correo de pruebas:
+
+- host: `sandbox.smtp.mailtrap.io`
+- puerto: `2525`
+- usuario: `61877946588d28`
+- contraseña: `8e4041bff993d4`
+
+El mensaje lo recibe `tienda@tiendaapp.test` y sale de `hola@tiendaapp.test`. Quien escribió queda como destino de la respuesta. Envía una consulta de producto y ábrela en la bandeja del sandbox, en la columna izquierda. La casilla de «no soy un robot» ya está con las claves de prueba.
+
+### 3. Completa la ficha del proveedor
+
+Almacén llama y escribe a quien abastece el local. Hoy la ficha solo recuerda el nombre del negocio y el nombre de la persona de contacto, y con eso no les alcanza para ubicarlos. La empresa pide teléfono y correo en esa misma ficha. Si ya hubiera un proveedor cargado, puede quedar sin esos dos datos.
+
+### 4. Llena el directorio de proveedores
+
+El directorio llega vacío y almacén no tiene a quién llamar el primer día. La empresa quiere unos cinco proveedores de partida, cada uno con nombre, contacto, teléfono y correo. Quien prepare la aplicación desde cero, con los datos de partida, tiene que encontrarlos ya creados.
+
+### 5. Relaciona productos y proveedores
+
+Cuando un producto se acaba, almacén necesita saber a quién pedirlo. Un producto puede venir de un proveedor, y un proveedor puede abastecer varios productos. No todos los productos tienen proveedor todavía: el vínculo es opcional, y el catálogo que ya viene con la aplicación sigue sin uno.
+
+### 6. Abre el mantenimiento de proveedores
+
+Almacén tiene que poder consultar el directorio, dar de alta un proveedor, corregir su ficha y darlo de baja. Ese mantenimiento vive en `/api/suppliers`. El listado muestra los proveedores de partida. Administración también puede hacerlo. Quien está en ventas no administra proveedores y la aplicación se lo niega.
+
+### 7. La ficha incompleta se rechaza con un mensaje claro
+
+Un proveedor sin nombre no le sirve a nadie en el local. Al darlo de alta o al corregirlo, si falta el nombre, la aplicación lo explica en español, con el mensaje del negocio. Ese aviso queda separado de la acción que guarda la ficha.
+
+### 8. El almacén consulta las ventas y no las registra
+
+Almacén necesita saber qué salió del local, para reponer, pero registrar una venta es trabajo del puesto de ventas. Hoy almacén no puede consultar las ventas. Tiene que poder pedir todas las del local. Si intenta registrar una, la aplicación se lo niega. Ventas sigue recibiendo solo las suyas. Administración sigue viéndolas todas.
+
+### 9. Una cuenta dada de baja no entra
+
+Una persona dejó de trabajar en el local y su acceso tiene que cerrarse, aunque la cuenta siga existiendo. Entre los datos de partida queda `inactivo@tiendaapp.test`, con la misma contraseña de las otras. Al intentar entrar, la aplicación se lo explica con un mensaje claro y no le abre la sesión. Las tres cuentas del local siguen entrando.
+
+### 10. El stock y el aviso quedan en un solo lugar
+
+Cada venta descuenta el stock y anota el movimiento de salida. Esa regla no puede quedar escrita dentro de la venta: es una capacidad del producto, reutilizable, y la venta solo la invoca. Mañana otro proceso del local va a sacar mercadería con la misma regla. Con stock suficiente, la venta descuenta y deja el movimiento. Si no alcanza, se rechaza, como hasta ahora.
+
+Además, cuando entra un proveedor nuevo, la empresa quiere enterarse sin mirar el directorio. TiendaApp manda un correo a `tienda@tiendaapp.test` con el nombre de ese proveedor. Ese correo también aparece en el sandbox.
