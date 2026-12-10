@@ -18,6 +18,7 @@ class Product extends Model
         'nombre',
         'sku',
         'categoria_id',
+        'supplier_id',
         'precio',
         'costo',
         'stock',
@@ -37,6 +38,11 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'categoria_id');
+    }
+
+    public function supplier(): BelongsTo
+    {
+        return $this->belongsTo(Supplier::class);
     }
 
     public function saleItems(): HasMany

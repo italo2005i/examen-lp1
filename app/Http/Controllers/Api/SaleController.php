@@ -24,7 +24,7 @@ class SaleController extends Controller
             ->orderByDesc('fecha')
             ->orderByDesc('id');
 
-        if (! $request->user()->hasRole('admin')) {
+        if (! $request->user()->hasRole('admin','almacenista')) {
             $query->where('user_id', $request->user()->id);
         }
 

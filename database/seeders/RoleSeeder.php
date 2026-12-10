@@ -42,6 +42,7 @@ class RoleSeeder extends Seeder
             'manage-products',
             'manage-stock',
             'manage-suppliers',
+            'view-own-sales',
         ]);
     }
 }

@@ -46,6 +46,8 @@ class ContactController extends Controller
             ]);
         }
 
+        //encargado de enviar el correo
+
         Mail::to(config('services.contact.inbox'))->send(new ContactMessage(
             email: $data['email'],
             asunto: ContactTopics::OPTIONS[$data['asunto']],
