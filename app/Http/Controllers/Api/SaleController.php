@@ -24,9 +24,9 @@ class SaleController extends Controller
             ->orderByDesc('fecha')
             ->orderByDesc('id');
 
-        if (! $request->user()->hasRole('admin','almacenista')) {
-            $query->where('user_id', $request->user()->id);
-        }
+        if (! $request->user()->hasAnyRole(['admin', 'almacenista'])) {
+    $query->where('user_id', $request->user()->id); 
+    }
 
         return response()->json($query->get());
     }
@@ -104,11 +104,11 @@ class SaleController extends Controller
         return response()->json($sale->load($this->relations()), 201);
     }
 
-    private function assertCanView(Request $request, Sale $sale): void
-    {
-        if (! $request->user()->hasRole('admin') && $sale->user_id !== $request->user()->id) {
-            abort(403, 'No puedes ver esta venta.');
-        }
+   private function assertCanView(Request $request, Sale $sale): void
+   {
+    if (! $request->user()->hasAnyRole(['admin', 'almacenista']) && $sale->user_id !== $request->user()->id) {
+        abort(403, 'No puedes ver esta venta.');
+    } 
     }
 
     private function relations(): array
